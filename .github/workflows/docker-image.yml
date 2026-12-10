@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  BUILD_CONTEXT: ./7.0.0
+  BUILD_CONTEXT: ./7.8.0
 
 jobs:
   build:
@@ -47,8 +47,11 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ steps.vars.outputs.image }}
+          # A pre-release (e.g. 0.0.3-rc) publishes only its own version tag: `latest` stays on the last full release.
+          flavor: |
+            latest=false
           tags: |
-            type=raw,value=latest
+            type=raw,value=latest,enable=${{ !github.event.release.prerelease }}
             type=semver,pattern={{version}},value=${{ github.event.release.tag_name }}
 
       - name: Build and push multi-arch image
